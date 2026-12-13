@@ -2,6 +2,7 @@
 package tris;
 
 import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Lo spettatore che scrive la cronaca di una partita: una riga per ogni mossa, e una riga in più
@@ -14,19 +15,44 @@ import java.util.List;
  */
 public class Cronaca implements Spettatore {
     // scrivete qui i campi che vi servono
+    private final UltimateTris partita;
+    private final List<String> righe = new ArrayList<>();
+
 
     /** Una cronaca ancora vuota della partita. Per scriverla va aggiunta come spettatore della stessa partita. */
     public Cronaca(UltimateTris partita) {
         // scrivete qui
+        if (partita == null) {
+            throw new IllegalArgumentException("partita non può essere null");
+        }
+        this.partita = partita;
     }
 
     @Override
     public void mossaFatta(Mossa mossa, Segno segno) {
         // scrivete qui
+        int rg = mossa.rigaGrande();
+        int cg = mossa.colonnaGrande();
+        righe.add(segno + " " + rg + " " + cg + " " + mossa.riga() + " " + mossa.colonna());
+
+        if (partita.getVincitore(rg, cg) == segno) {
+            righe.add(segno + " vince il tris piccolo " + rg + " " + cg);
+        }
+
+        if (partita.isFinita()) {
+            Segno vincitorePartita = partita.getVincitore();
+            if (vincitorePartita != null) {
+                righe.add(vincitorePartita + " vince la partita");
+            } else {
+                righe.add("Pari");
+            }
+        }
+
     }
 
     /** Le righe scritte fin qui, in una lista nuova: cambiarla non cambia la cronaca. */
     public List<String> getRighe() {
-        return null; // scrivete qui
+        return new ArrayList<>(righe);
     }
+    
 }
